@@ -1,0 +1,47 @@
+# SalvaCut no Telegram
+
+Integração local preparada para @SalvaCut_bot. Não inclui tokens nem chaves. Requer Node.js 24 ou superior; não usa dependências externas, n8n, domínio ou servidor público.
+
+## Primeiro teste
+
+1. No BotFather oficial, use `/revoke` para revogar o token compartilhado e gerar um substituto para @SalvaCut_bot. Não envie o novo token no chat.
+2. Abra `INICIAR.cmd` nesta pasta (ou execute `node iniciar.cjs` em um terminal nesta pasta).
+3. No Windows, uma janela abre com um campo de token. Use Ctrl+V no campo ou clique em **Colar token** e depois em **Conectar**. O campo mostra bolinhas; o token fica somente na memória dos processos e não é salvo. Também é possível fornecer a variável de ambiente `TELEGRAM_BOT_TOKEN`.
+4. Aguarde a mensagem “Conectado a @SalvaCut_bot”.
+5. Abra https://t.me/SalvaCut_bot e envie `/start`.
+6. Escolha serviço, dia e horário. Informe o nome com `/nome Pedro` e confirme pelo botão. Use nomes fictícios.
+
+Mantenha o computador ligado e o processo em execução. Ctrl+C encerra o atendimento; pode demorar até terminar a consulta de mensagens em andamento (cerca de 40 segundos). O token será solicitado novamente na próxima execução. O arquivo INICIAR.cmd apenas facilita a abertura; fechar a janela desliga o bot.
+
+Se a janela não abrir, execute `node iniciar.cjs --terminal`. Nesse modo, cole com Ctrl+V ou botão direito e pressione Enter. Aparecem apenas asteriscos. No iniciador antigo, nenhum caractere aparecia, mesmo quando a colagem funcionava.
+
+## Recursos
+
+- Atendimento individual, separado por chat; mensagens em grupos são ignoradas.
+- Menu com serviços, localização fictícia e horário de funcionamento.
+- Próximos 14 dias, terça a sábado, das 10h às 22h, fuso São Paulo.
+- Corte/barba de 30 minutos; combo de 60 minutos.
+- Só oferece horários livres e revalida a vaga dentro de uma transação SQLite ao confirmar.
+- Agenda compartilhada entre todos os clientes que conversam com este processo.
+- Reservas, etapas da conversa e posição de leitura das mensagens persistem após reiniciar.
+- Consultas e cancelamentos limitados às reservas do próprio chat. Cancelamento exige confirmação.
+- Botões antigos expiram; assuntos fora do escopo recebem fallback e preservam a etapa em andamento.
+- `/start`, `/agendar`, `/reservas`, `/cancelar` e `/nome` funcionam como comandos. Use os botões para escolher dias e horários; não há interpretação geral de linguagem natural nem modelo de IA.
+
+As hipóteses de dias, abertura e duração seguem o protótipo. Endereço: Avenida Paulista, nº -1, fictício. Esse bot não representa agendamentos reais de uma barbearia.
+
+## Armazenamento e execução
+
+`dados/agenda.sqlite` guarda agenda e sessões. Não exclua essa pasta se quiser preservar reservas. A agenda local do HTML antigo é independente e não é importada para o Telegram. Faça backup do banco com o processo parado.
+
+Use apenas uma instância desse bot. A inicialização verifica token, identidade do bot e se há webhook ativo; não remove integrações existentes. O modo de recepção é long polling via HTTPS para api.telegram.org. Não precisa abrir portas no computador. Se outro programa/n8n estiver conectado ao bot, encerre essa integração antes de usar este processo.
+
+Um arquivo `dados/processo.lock` impede duas execuções desta pasta. Se o processo cair sem limpeza, confirme que não há outra instância antes de remover esse arquivo e reiniciar.
+
+Não há painel administrativo, notificações de lembrete nem sincronização com Google Agenda. Para atendimento público contínuo, hospede o processo, configure backups, limites contra abuso e monitoramento. O token não fica gravado em arquivo pelo programa; mantenha-o em um gerenciador de segredos no ambiente de hospedagem.
+
+## Teste rápido
+
+Reserve um corte. Em outro chat, verifique que a mesma vaga sumiu e que o outro cliente não vê suas reservas. Teste “quem ganhou o jogo?” no meio da seleção e depois continue pelos botões mais recentes. Consulte `/reservas`, cancele e verifique que a vaga voltou.
+
+Referência da API: https://core.telegram.org/bots/api

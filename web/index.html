@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SalvaCut — Seu próximo corte começa aqui</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./index.html"><span class="brand-icon">S<span>✂</span></span> SALVACUT<span class="brand-dot">®</span></a><span class="prototype"><i></i> Protótipo interativo</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">NA RÉGUA. NO SEU TEMPO.</p><h1>Seu próximo corte.<br><em>Sem complicação.</em></h1><p class="lead">Escolha seu serviço e encontre um horário.<br>O resto, a gente resolve por aqui.</p></div><div class="intro-aside"><span class="tiny">SEU ESTILO MERECE ESPAÇO NA AGENDA</span><div class="line-art" aria-hidden="true">✂</div></div></section>
+    <section class="workspace">
+      <section class="chat card" aria-label="Conversa com o assistente SalvaCut">
+        <div class="chat-header"><div class="avatar">S<span>✂</span></div><div><h2>Assistente SalvaCut</h2><p><i></i> Pronto para te atender</p></div><span class="tag">CHAT DEMO</span></div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Mensagens do chat"></div>
+        <div class="composer-wrap"><div class="quick"><button data-action="book">Agendar um corte ↗</button><button data-action="location">Localização</button><button data-action="hours">Funcionamento</button></div><form id="chat-form" class="composer"><label class="sr-only" for="message">Sua mensagem</label><input id="message" autocomplete="off" placeholder="Escreva sua mensagem…" maxlength="300"><button type="submit" aria-label="Enviar mensagem">↑</button></form><p class="composer-note">Conversa de demonstração · Sem conexão com o WhatsApp</p></div>
+      </section>
+      <aside class="sidebar">
+        <section class="card details"><span class="eyebrow">SEU PONTO DE ESTILO</span><h2>SalvaCut<span class="accent">.</span></h2><div class="detail-row"><span class="detail-icon">↗</span><div><h3>Onde estamos</h3><p>Avenida Paulista, nº -1</p><span class="muted">Endereço fictício · demonstração</span></div></div><div class="detail-row"><span class="detail-icon">◷</span><div><h3>Terça a sábado</h3><p>Das 10h às 22h</p><span class="muted">Domingo e segunda: fechado</span></div></div><div class="services"><span>Corte <b>30 min</b></span><span>Barba <b>30 min</b></span><span>Corte + barba <b>60 min</b></span></div><p class="assumption">Abertura, dias e duração dos serviços são hipóteses do protótipo. Todos os dados são fictícios.</p></section>
+        <section class="card reservations"><div class="section-title"><h2>Seus agendamentos</h2><span id="booking-count">0</span></div><div id="bookings"></div><p class="local-note">Reservas salvas apenas neste navegador.</p></section>
+        <div class="footnote"><span>✦</span><p>Um horário só seu.<br>O chat mostra apenas vagas disponíveis na agenda de demonstração.</p></div>
+      </aside>
+    </section>
+    <footer><span>SALVACUT · BARBEARIA</span><span>Horários no fuso de São Paulo</span></footer>
+  </main>
+  <script src="engine.js"></script><script src="app.js"></script>
+</body>
+</html>

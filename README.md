@@ -1,0 +1,64 @@
+# SalvaCut ✂️
+
+Protótipo de chatbot para uma barbearia fictícia, com demonstração no navegador e integração com Telegram.
+
+## Recursos
+
+- Consulta de dias e horários livres nos próximos 14 dias.
+- Corte e barba de 30 minutos; corte + barba de 60 minutos.
+- Confirmação e cancelamento de reservas.
+- Informações de localização e funcionamento.
+- Respostas de fallback para assuntos fora do escopo e dados não cadastrados.
+- No Telegram, agenda SQLite compartilhada, reservas separadas por cliente e proteção transacional contra sobreposição.
+
+Todos os dados da barbearia são fictícios: SalvaCut, Avenida Paulista, nº -1. O fechamento às 22h foi informado pelo autor; terça a sábado, abertura às 10h e duração dos serviços são hipóteses para demonstração. Fuso: São Paulo.
+
+## Demonstração visual
+
+Abra `web/index.html` em um navegador moderno. Não requer instalação. As reservas dessa demonstração ficam somente no navegador e são independentes da agenda do Telegram.
+
+## Executar no Telegram
+
+Requer **Node.js 24 ou superior**. Não há pacotes externos para instalar.
+
+1. Crie seu bot no [BotFather oficial](https://t.me/BotFather).
+2. Para o bot original, use @SalvaCut_bot. Para usar outro bot, ajuste a verificação de nome de usuário em `telegram/iniciar.cjs`.
+3. No Windows, abra `telegram/INICIAR.cmd`. Uma janela permite colar o token e conectar.
+4. Alternativamente, execute `npm start` ou `node telegram/iniciar.cjs`. O token pode ser fornecido pela variável de ambiente `TELEGRAM_BOT_TOKEN`; não o coloque no código ou em commits.
+5. Aguarde “Conectado”, abra a conversa com o bot e envie `/start`.
+
+Mantenha o processo em execução para responder. Use Ctrl+C para parar. O token digitado na janela não é salvo em arquivo. Não execute outro programa ou n8n recebendo mensagens desse mesmo bot ao mesmo tempo.
+
+### Comandos
+
+| Comando | Ação |
+| --- | --- |
+| `/start` | Abrir o menu |
+| `/agendar` | Escolher serviço, dia e horário |
+| `/nome Pedro` | Informar um nome na etapa de reserva |
+| `/reservas` | Consultar suas reservas |
+| `/cancelar` | Abrir reservas e escolher um cancelamento |
+
+Use os botões para selecionar datas e horários. O atendimento usa regras locais, sem modelo de IA. Para confirmar, o banco verifica novamente a disponibilidade.
+
+## Testes
+
+Execute `npm test` (ou `node --test tests/*.test.cjs`). Os testes cobrem agenda, fallbacks, persistência, bloqueio de conflitos, isolamento por cliente, cancelamento e entrada do token. A integração de rede é simulada nos testes; eles não enviam mensagens reais.
+
+## Arquivos
+
+- `web/`: interface demonstrativa no navegador.
+- `telegram/`: bot local, banco de dados e iniciador Windows.
+- `tests/`: testes automatizados sem dependências.
+
+## Dados e credenciais
+
+O banco é criado em `telegram/dados/agenda.sqlite`. A pasta de dados, tokens, arquivos de ambiente e logs não devem ser versionados; o `.gitignore` já exclui esses caminhos. Faça backup com o bot parado. Use apenas nomes fictícios durante os testes.
+
+## Limites
+
+O projeto não está integrado ao WhatsApp ou Google Agenda. Hospedar o código no GitHub não mantém o bot ligado. Para operação contínua é necessário um computador ou servidor em execução. Não inclui painel administrativo, lembretes, controles contra abuso ou monitoramento de produção. Mensagens em grupos são ignoradas; cada chat privado só consulta e cancela as próprias reservas.
+
+O protótipo está preparado para uma única instância, um barbeiro e um banco local. No navegador, o armazenamento não é compartilhado entre dispositivos. No Telegram, a agenda é compartilhada entre os clientes deste processo. Mais detalhes em [telegram/LEIA-ME.md](telegram/LEIA-ME.md).
+
+Referência: [Telegram Bot API](https://core.telegram.org/bots/api).

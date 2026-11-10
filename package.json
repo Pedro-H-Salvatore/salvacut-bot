@@ -1,0 +1,13 @@
+{
+  "name": "salvacut-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Protótipo de chatbot de barbearia com agenda e integração Telegram",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node telegram/iniciar.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}
