@@ -9,9 +9,14 @@ class Store {
         id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, name TEXT NOT NULL,
         service TEXT NOT NULL, date TEXT NOT NULL, start INTEGER NOT NULL, minutes INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions (chat_id TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS customers (chat_id TEXT PRIMARY KEY, name TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
   }
   all() { return this.db.prepare('SELECT * FROM bookings').all(); }
+  customer(chatId) { return this.db.prepare('SELECT name FROM customers WHERE chat_id=?').get(String(chatId)) || null; }
+  setCustomerName(chatId, name) {
+    this.db.prepare('INSERT INTO customers VALUES (?,?) ON CONFLICT(chat_id) DO UPDATE SET name=excluded.name').run(String(chatId), name);
+  }
   own(chatId, now = new Date()) {
     return this.db.prepare('SELECT * FROM bookings WHERE chat_id=? ORDER BY date,start').all(String(chatId))
       .filter(b => new Date(`${b.date}T${E.clock(b.start + b.minutes)}:00-03:00`) > now);

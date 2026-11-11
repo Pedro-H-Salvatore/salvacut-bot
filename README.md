@@ -10,6 +10,7 @@ Protótipo de chatbot para uma barbearia fictícia, com demonstração no navega
 - Informações de localização e funcionamento.
 - Respostas de fallback para assuntos fora do escopo e dados não cadastrados.
 - No Telegram, agenda SQLite compartilhada, reservas separadas por cliente e proteção transacional contra sobreposição.
+- No Telegram, cadastro do nome no primeiro atendimento, persistente por chat e reutilizado nas próximas reservas. O cliente pode corrigi-lo no menu “Alterar meu nome”.
 
 Todos os dados da barbearia são fictícios: SalvaCut, Avenida Paulista, nº -1. O fechamento às 22h foi informado pelo autor; terça a sábado, abertura às 10h e duração dos serviços são hipóteses para demonstração. Fuso: São Paulo.
 
@@ -27,6 +28,8 @@ Requer **Node.js 24 ou superior**. Não há pacotes externos para instalar.
 4. Alternativamente, execute `npm start` ou `node telegram/iniciar.cjs`. O token pode ser fornecido pela variável de ambiente `TELEGRAM_BOT_TOKEN`; não o coloque no código ou em commits.
 5. Aguarde “Conectado”, abra a conversa com o bot e envie `/start`.
 
+No primeiro atendimento, o bot pergunta o nome. Responda, por exemplo, “Pedro” ou “Meu nome é Pedro”. O cadastro fica vinculado ao chat privado e é reutilizado ao escolher um horário; não é necessário informar o nome a cada corte. O botão “Alterar meu nome” permite corrigir o cadastro. O comando de nome também funciona a qualquer momento. A correção vale para reservas futuras; reservas já confirmadas mantêm o nome registrado na confirmação.
+
 Mantenha o processo em execução para responder. Use Ctrl+C para parar. O token digitado na janela não é salvo em arquivo. Não execute outro programa ou n8n recebendo mensagens desse mesmo bot ao mesmo tempo.
 
 ### Comandos
@@ -35,7 +38,8 @@ Mantenha o processo em execução para responder. Use Ctrl+C para parar. O token
 | --- | --- |
 | `/start` | Abrir o menu |
 | `/agendar` | Escolher serviço, dia e horário |
-| `/nome Pedro` | Informar um nome na etapa de reserva |
+| `/nome Pedro` | Cadastrar ou atualizar o nome do cliente |
+| `/nome` | Abrir a alteração do nome cadastrado |
 | `/reservas` | Consultar suas reservas |
 | `/cancelar` | Abrir reservas e escolher um cancelamento |
 
@@ -43,7 +47,7 @@ Use os botões para selecionar datas e horários. O atendimento usa regras locai
 
 ## Testes
 
-Execute `npm test` (ou `node --test tests/*.test.cjs`). Os testes cobrem agenda, fallbacks, persistência, bloqueio de conflitos, isolamento por cliente, cancelamento e entrada do token. A integração de rede é simulada nos testes; eles não enviam mensagens reais.
+Execute `npm test` (ou `node --test tests/*.test.cjs`). Os testes cobrem agenda, fallbacks, persistência de reservas e nomes, reutilização e correção do nome, bloqueio de conflitos, isolamento por cliente, cancelamento e entrada do token. A integração de rede é simulada nos testes; eles não enviam mensagens reais.
 
 ## Arquivos
 
@@ -54,6 +58,8 @@ Execute `npm test` (ou `node --test tests/*.test.cjs`). Os testes cobrem agenda,
 ## Dados e credenciais
 
 O banco é criado em `telegram/dados/agenda.sqlite`. A pasta de dados, tokens, arquivos de ambiente e logs não devem ser versionados; o `.gitignore` já exclui esses caminhos. Faça backup com o bot parado. Use apenas nomes fictícios durante os testes.
+
+Ao atualizar uma instalação existente, preserve a pasta de dados: a tabela de clientes é criada automaticamente no mesmo banco, sem apagar reservas. Depois de atualizar o código, reinicie o bot para aplicar a mudança. O protótipo visual em `web/` mantém seu fluxo de nome por reserva; o cadastro persistente de cliente desta atualização é específico da integração Telegram.
 
 ## Limites
 

@@ -9,7 +9,8 @@ Integração local preparada para @SalvaCut_bot. Não inclui tokens nem chaves. 
 3. No Windows, uma janela abre com um campo de token. Use Ctrl+V no campo ou clique em **Colar token** e depois em **Conectar**. O campo mostra bolinhas; o token fica somente na memória dos processos e não é salvo. Também é possível fornecer a variável de ambiente `TELEGRAM_BOT_TOKEN`.
 4. Aguarde a mensagem “Conectado a @SalvaCut_bot”.
 5. Abra https://t.me/SalvaCut_bot e envie `/start`.
-6. Escolha serviço, dia e horário. Informe o nome com `/nome Pedro` e confirme pelo botão. Use nomes fictícios.
+6. No primeiro atendimento, informe seu nome (exemplo: “Pedro” ou “Meu nome é Pedro”). Ele será salvo e reutilizado nos próximos agendamentos. Use nomes fictícios.
+7. Escolha serviço, dia e horário e confirme pelo botão. O nome cadastrado aparece no resumo sem uma nova pergunta. Para corrigir o cadastro, use “Alterar meu nome” ou `/nome Pedro`.
 
 Mantenha o computador ligado e o processo em execução. Ctrl+C encerra o atendimento; pode demorar até terminar a consulta de mensagens em andamento (cerca de 40 segundos). O token será solicitado novamente na próxima execução. O arquivo INICIAR.cmd apenas facilita a abertura; fechar a janela desliga o bot.
 
@@ -24,15 +25,18 @@ Se a janela não abrir, execute `node iniciar.cjs --terminal`. Nesse modo, cole 
 - Só oferece horários livres e revalida a vaga dentro de uma transação SQLite ao confirmar.
 - Agenda compartilhada entre todos os clientes que conversam com este processo.
 - Reservas, etapas da conversa e posição de leitura das mensagens persistem após reiniciar.
+- Nome do cliente cadastrado no primeiro atendimento, persistente e separado por chat. O nome é reutilizado automaticamente, pode ser corrigido e não altera reservas já confirmadas.
 - Consultas e cancelamentos limitados às reservas do próprio chat. Cancelamento exige confirmação.
 - Botões antigos expiram; assuntos fora do escopo recebem fallback e preservam a etapa em andamento.
-- `/start`, `/agendar`, `/reservas`, `/cancelar` e `/nome` funcionam como comandos. Use os botões para escolher dias e horários; não há interpretação geral de linguagem natural nem modelo de IA.
+- `/start`, `/agendar`, `/reservas` e `/cancelar` funcionam como comandos. `/nome Pedro` cadastra ou altera o nome; `/nome` abre a pergunta para correção. Use os botões para escolher dias e horários; não há interpretação geral de linguagem natural nem modelo de IA.
 
 As hipóteses de dias, abertura e duração seguem o protótipo. Endereço: Avenida Paulista, nº -1, fictício. Esse bot não representa agendamentos reais de uma barbearia.
 
 ## Armazenamento e execução
 
 `dados/agenda.sqlite` guarda agenda e sessões. Não exclua essa pasta se quiser preservar reservas. A agenda local do HTML antigo é independente e não é importada para o Telegram. Faça backup do banco com o processo parado.
+
+O mesmo banco também guarda o nome cadastrado por chat na tabela de clientes. Ao atualizar, essa tabela é criada automaticamente sem apagar reservas existentes. Reinicie o programa após atualizar os arquivos. Preserve a pasta `dados/` da instalação atual.
 
 Use apenas uma instância desse bot. A inicialização verifica token, identidade do bot e se há webhook ativo; não remove integrações existentes. O modo de recepção é long polling via HTTPS para api.telegram.org. Não precisa abrir portas no computador. Se outro programa/n8n estiver conectado ao bot, encerre essa integração antes de usar este processo.
 
