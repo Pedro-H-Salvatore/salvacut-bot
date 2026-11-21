@@ -24,17 +24,18 @@ class Store {
   session(chatId) { const row = this.db.prepare('SELECT value FROM sessions WHERE chat_id=?').get(String(chatId)); return row ? JSON.parse(row.value) : { step: 'idle' }; }
   setSession(chatId, value) { this.db.prepare('INSERT INTO sessions VALUES (?,?) ON CONFLICT(chat_id) DO UPDATE SET value=excluded.value').run(String(chatId), JSON.stringify(value)); }
   book(chatId, candidate, now = new Date()) {
-    this.db.exec('BEGIN IMMEDIATE');
+    const nested = this.db.isTransaction;
+    this.db.exec(nested ? 'SAVEPOINT booking' : 'BEGIN IMMEDIATE');
     try {
       const existing = this.db.prepare('SELECT * FROM bookings WHERE id=? AND chat_id=?').get(candidate.id, String(chatId));
-      if (existing) { this.db.exec('COMMIT'); return { ok: true, booking: existing }; }
+      if (existing) { this.db.exec(nested ? 'RELEASE booking' : 'COMMIT'); return { ok: true, booking: existing }; }
       const result = E.validateBooking(candidate, this.all(), now);
       if (result.ok) {
         const b = result.booking;
         this.db.prepare('INSERT INTO bookings VALUES (?,?,?,?,?,?,?)').run(b.id, String(chatId), b.name, b.service, b.date, b.start, b.minutes);
       }
-      this.db.exec('COMMIT'); return result;
-    } catch (error) { this.db.exec('ROLLBACK'); throw error; }
+      this.db.exec(nested ? 'RELEASE booking' : 'COMMIT'); return result;
+    } catch (error) { this.db.exec(nested ? 'ROLLBACK TO booking; RELEASE booking' : 'ROLLBACK'); throw error; }
   }
   cancel(chatId, id) { return this.db.prepare('DELETE FROM bookings WHERE id=? AND chat_id=?').run(id, String(chatId)).changes > 0; }
   getMeta(key) { return this.db.prepare('SELECT value FROM meta WHERE key=?').get(key)?.value; }

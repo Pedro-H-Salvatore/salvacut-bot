@@ -1,6 +1,10 @@
 # SalvaCut ✂️
 
-Protótipo de chatbot para uma barbearia fictícia, com demonstração no navegador e integração com Telegram.
+Protótipo de chatbot para uma barbearia fictícia, com demonstração no navegador e integração com Telegram e WhatsApp Cloud API.
+
+## Executar no WhatsApp
+
+A integração oficial usa a mesma agenda e o mesmo atendimento do Telegram, com menus numerados. Veja as instruções em [whatsapp/LEIA-ME.md](whatsapp/LEIA-ME.md). Configure `whatsapp/.env`, execute `npm run start:whatsapp` e conecte o webhook HTTPS no painel Meta.
 
 ## Recursos
 
