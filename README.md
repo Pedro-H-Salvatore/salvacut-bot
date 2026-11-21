@@ -28,6 +28,12 @@ Requer **Node.js 24 ou superior**. Não há pacotes externos para instalar.
 4. Alternativamente, execute `npm start` ou `node telegram/iniciar.cjs`. O token pode ser fornecido pela variável de ambiente `TELEGRAM_BOT_TOKEN`; não o coloque no código ou em commits.
 5. Aguarde “Conectado”, abra a conversa com o bot e envie `/start`.
 
+### Token em arquivo de ambiente
+
+O iniciador carrega automaticamente o arquivo local telegram/.env. Copie telegram/.env.example para telegram/.env e preencha TELEGRAM_BOT_TOKEN com o token do seu bot. Depois execute npm start ou abra telegram/INICIAR.cmd. O arquivo pode conter a linha TELEGRAM_BOT_TOKEN=SEU_TOKEN, substituindo SEU_TOKEN pela chave real.
+
+O arquivo .env contém a chave em texto simples e é ignorado pelo Git; somente o modelo vazio .env.example é publicado. Não compartilhe o arquivo preenchido. Variáveis já definidas no ambiente do servidor têm prioridade sobre o arquivo; o arquivo tem prioridade sobre a credencial DPAPI salva. Para trocar uma chave configurada em .env, edite esse arquivo e reinicie o programa. TROCAR-TOKEN.cmd altera apenas a credencial DPAPI.
+
 No primeiro atendimento, o bot pergunta o nome. Responda, por exemplo, “Pedro” ou “Meu nome é Pedro”. O cadastro fica vinculado ao chat privado e é reutilizado ao escolher um horário; não é necessário informar o nome a cada corte. O botão “Alterar meu nome” permite corrigir o cadastro. O comando de nome também funciona a qualquer momento. A correção vale para reservas futuras; reservas já confirmadas mantêm o nome registrado na confirmação.
 
 Mantenha o processo em execução para responder. Use Ctrl+C para parar. No Windows, o token validado é salvo criptografado com DPAPI na pasta de dados e reutilizado nas próximas aberturas, sem pedir a chave novamente. Para substituí-lo, feche o bot e abra telegram/TROCAR-TOKEN.cmd. Não execute outro programa ou n8n recebendo mensagens desse mesmo bot ao mesmo tempo.

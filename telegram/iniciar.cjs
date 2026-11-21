@@ -5,6 +5,7 @@ const { Store } = require('./store.cjs');
 const { Bot } = require('./bot.cjs');
 const { windowsTokenPrompt } = require('./token-dialog.cjs');
 const { TokenStore, validToken } = require('./token-store.cjs');
+const { loadLocalEnv } = require('./env.cjs');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 class ApiError extends Error { constructor(code, retryAfter) { super(`Telegram: erro ${code}`); this.code = code; this.retryAfter = retryAfter; } }
 async function secretPrompt() {
@@ -27,11 +28,13 @@ async function secretPrompt() {
 }
 async function main() {
   console.log('SalvaCut · Bot de demonstração do Telegram\nNode.js 24 ou superior. Não compartilhe o token no chat.\n');
+  loadLocalEnv();
   const useDialog = process.platform === 'win32' && !process.argv.includes('--terminal');
   const dir = path.join(__dirname, 'dados');
   const tokenStore = new TokenStore(dir);
   const replaceToken = process.argv.includes('--trocar-token');
   const environmentToken = replaceToken ? null : process.env.TELEGRAM_BOT_TOKEN?.trim();
+  if (environmentToken) console.log('Usando o token configurado no ambiente ou no arquivo .env.');
   const savedToken = environmentToken || replaceToken ? null : tokenStore.load();
   if (savedToken) console.log('Usando o token salvo com a proteção do Windows.');
   if (!environmentToken && !savedToken && useDialog) console.log('Uma janela vai abrir. Cole o token uma vez; após a validação, ele será salvo criptografado neste computador.');
@@ -51,7 +54,7 @@ async function main() {
   let me;
   try { me = await api('getMe'); }
   catch (error) {
-    if ([401, 404].includes(error.code)) throw new Error('Token inválido ou revogado. Abra TROCAR-TOKEN.cmd para informar o token atual do BotFather.');
+    if ([401, 404].includes(error.code)) throw new Error('Token inválido ou revogado. Atualize TELEGRAM_BOT_TOKEN no arquivo .env/ambiente ou use TROCAR-TOKEN.cmd para atualizar a credencial protegida.');
     throw error;
   }
   if (me.username?.toLowerCase() !== 'salvacut_bot') throw new Error('O token pertence a outro bot. Use o token de @SalvaCut_bot.');

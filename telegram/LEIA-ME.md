@@ -4,6 +4,10 @@ Integração local preparada para @SalvaCut_bot. Não inclui tokens nem chaves. 
 
 ## Primeiro teste
 
+Também é possível configurar o token em um arquivo .env nesta pasta. Copie .env.example para .env e preencha TELEGRAM_BOT_TOKEN com o valor do BotFather. O iniciador lê esse arquivo automaticamente, inclusive ao abrir INICIAR.cmd. Nesse modo, não é necessário usar a janela de colagem. O arquivo guarda o token em texto simples: mantenha-o local e fora de compartilhamentos. Ele é ignorado pelo Git e não é incluído nos ZIPs públicos do projeto.
+
+Prioridade da configuração: variável do ambiente do servidor, depois arquivo .env, depois token DPAPI salvo, depois janela de entrada. Para atualizar um token configurado em .env, edite o arquivo e reinicie. TROCAR-TOKEN.cmd altera somente a credencial DPAPI, sem modificar .env.
+
 1. No BotFather oficial, use `/revoke` para revogar o token compartilhado e gerar um substituto para @SalvaCut_bot. Não envie o novo token no chat.
 2. Abra `INICIAR.cmd` nesta pasta (ou execute `node iniciar.cjs` em um terminal nesta pasta).
 3. Na primeira execução no Windows, uma janela abre com um campo de token. Use Ctrl+V no campo ou clique em **Colar token** e depois em **Conectar**. Após validar o token e a identidade do bot, ele é salvo com a proteção DPAPI do Windows em `dados/token.dpapi.json`. Nas próximas execuções, o programa lê esse arquivo sem pedir a chave novamente. Também é possível fornecer a variável de ambiente `TELEGRAM_BOT_TOKEN`, que tem prioridade e não é copiada para o arquivo.

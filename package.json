@@ -1,6 +1,6 @@
 {
   "name": "salvacut-bot",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Protótipo de chatbot de barbearia com agenda e integração Telegram",
   "engines": {
