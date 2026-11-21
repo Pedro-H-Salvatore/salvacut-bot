@@ -2,6 +2,8 @@
 
 Integração local preparada para @SalvaCut_bot. Não inclui tokens nem chaves. Requer Node.js 24 ou superior; não usa dependências externas, n8n, domínio ou servidor público.
 
+Os iniciadores usam a opção --use-system-ca do Node para também confiar nos certificados instalados no sistema operacional. Isso resolve falhas UNABLE_TO_VERIFY_LEAF_SIGNATURE em ambientes com certificados locais confiáveis e mantém a validação HTTPS ativa. Ao iniciar manualmente, use node --use-system-ca iniciar.cjs (adicione --terminal ao final se necessário).
+
 ## Primeiro teste
 
 Também é possível configurar o token em um arquivo .env nesta pasta. Copie .env.example para .env e preencha TELEGRAM_BOT_TOKEN com o valor do BotFather. O iniciador lê esse arquivo automaticamente, inclusive ao abrir INICIAR.cmd. Nesse modo, não é necessário usar a janela de colagem. O arquivo guarda o token em texto simples: mantenha-o local e fora de compartilhamentos. Ele é ignorado pelo Git e não é incluído nos ZIPs públicos do projeto.
