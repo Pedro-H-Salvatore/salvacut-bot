@@ -77,6 +77,30 @@ test('BSUID users can receive replies without providing a phone number', async t
   await cloud.receive(p); await cloud.flushOne();
   assert.equal(sent[0].recipient, 'US.user-test'); assert.equal(sent[0].to, undefined);
 });
+
+test('a supplied phone number is preferred without losing the stable BSUID profile', async t => {
+  const { cloud, payload, sent, store } = setup(t);
+  await cloud.receive(payload('oi', '5511999990000', undefined, { from_user_id: 'BR.user-test' }));
+  await cloud.flushOne();
+  assert.equal(sent[0].to, '5511999990000'); assert.equal(sent[0].recipient, undefined);
+  assert.equal(store.session('wa:uid:BR.user-test').step, 'profile');
+});
+
+test('Meta error codes persist without storing raw errors or credentials', async t => {
+  const { cloud, say, store } = setup(t);
+  await say('oi');
+  cloud.sender = createGraphSender(config, async () => ({ ok: false, status: 400, json: async () => ({ error: { code: 131030, error_subcode: 42, message: config.token } }) }));
+  await cloud.flushOne();
+  const row = store.db.prepare('SELECT state,last_error FROM wa_outbox').get();
+  assert.equal(row.state, 'failed'); assert.match(row.last_error, /131030/); assert.ok(!row.last_error.includes(config.token));
+});
+
+test('asynchronous delivery errors are recorded without generating replies', async t => {
+  const { cloud, store } = setup(t);
+  await cloud.receive({ object: 'whatsapp_business_account', entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: config.phoneId }, statuses: [{ status: 'failed', errors: [{ code: 131026 }] }] } }] }] });
+  assert.equal(store.db.prepare('SELECT code FROM wa_delivery_errors').get().code, 131026);
+  assert.equal(store.db.prepare('SELECT count(*) AS n FROM wa_outbox').get().n, 0);
+});
 test('invalid signatures are rejected and webhook verification returns the challenge', async t => {
   const { cloud } = setup(t);
   const raw = Buffer.from('{}'); const signature = 'sha256=' + createHmac('sha256', config.appSecret).update(raw).digest('hex');
