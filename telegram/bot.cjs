@@ -54,12 +54,12 @@ class Bot {
     return this.resume(chat, state.step === 'profile' ? state.resume || { step: 'idle' } : state);
   }
   async days(chat, state, prefix = '') {
-    const dates = E.days(state.service, this.store.all(), this.now());
+    const dates = E.days(state.service, this.store.schedule(), this.now());
     if (!dates.length) return this.menu(chat, 'Não há vagas para esse serviço nos próximos 14 dias. Tente novamente mais tarde.');
     await this.say(chat, `${prefix}${serviceName(state.service)}: escolha um dia com vagas nos próximos 14 dias.`, [...dates.map(date => ({ label: dateLabel(date), action: 'date', value: date })), { label: 'Voltar ao início', action: 'menu' }], { step: 'date', service: state.service });
   }
   async times(chat, state, date) {
-    const slots = E.available(date, state.service, this.store.all(), this.now());
+    const slots = E.available(date, state.service, this.store.schedule(), this.now());
     if (!slots.length) return this.days(chat, state, 'Esse dia não tem vagas para o serviço escolhido.\n\n');
     await this.say(chat, `${serviceName(state.service)} em ${dateLabel(date)}: escolha um horário livre.`, [...slots.map(s => ({ label: s.time, action: 'time', value: s.start })), { label: 'Outro dia', action: 'days' }], { ...state, step: 'time', date }, 3);
   }
@@ -94,7 +94,7 @@ class Bot {
       case 'date': return this.times(chat, state, item.value);
       case 'days': return this.days(chat, state);
       case 'time': {
-        if (!E.available(state.date, state.service, this.store.all(), this.now()).some(s => s.start === item.value)) return this.times(chat, state, state.date);
+        if (!E.available(state.date, state.service, this.store.schedule(), this.now()).some(s => s.start === item.value)) return this.times(chat, state, state.date);
         return this.summary(chat, { ...state, start: item.value });
       }
       case 'confirm': {

@@ -1,5 +1,9 @@
 # SalvaCut ✂️
 
+## Painel de gestão — React + Vite
+
+Clientes e histórico de cortes, agenda, faturamento realizado e previsto, preços e bloqueios de férias/horários compartilhados com os bots. Instale com `npm ci`, gere a interface com `npm run admin:build` e abra com `npm run admin:start` em **http://127.0.0.1:3002**. Veja [admin/LEIA-ME.md](admin/LEIA-ME.md) para instruções e limites do MVP. Há dados fictícios em uma demonstração separada, acessível pelo seletor no topo.
+
 Protótipo de chatbot para uma barbearia fictícia, com demonstração no navegador e integração com Telegram e WhatsApp Cloud API.
 
 ## Executar no WhatsApp

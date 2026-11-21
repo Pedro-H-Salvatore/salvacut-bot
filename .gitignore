@@ -1,4 +1,5 @@
 node_modules/
+admin/dist/
 **/dados/
 *.dpapi.json
 *.dpapi.json.*.tmp
