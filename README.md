@@ -30,7 +30,9 @@ Requer **Node.js 24 ou superior**. Não há pacotes externos para instalar.
 
 No primeiro atendimento, o bot pergunta o nome. Responda, por exemplo, “Pedro” ou “Meu nome é Pedro”. O cadastro fica vinculado ao chat privado e é reutilizado ao escolher um horário; não é necessário informar o nome a cada corte. O botão “Alterar meu nome” permite corrigir o cadastro. O comando de nome também funciona a qualquer momento. A correção vale para reservas futuras; reservas já confirmadas mantêm o nome registrado na confirmação.
 
-Mantenha o processo em execução para responder. Use Ctrl+C para parar. O token digitado na janela não é salvo em arquivo. Não execute outro programa ou n8n recebendo mensagens desse mesmo bot ao mesmo tempo.
+Mantenha o processo em execução para responder. Use Ctrl+C para parar. No Windows, o token validado é salvo criptografado com DPAPI na pasta de dados e reutilizado nas próximas aberturas, sem pedir a chave novamente. Para substituí-lo, feche o bot e abra telegram/TROCAR-TOKEN.cmd. Não execute outro programa ou n8n recebendo mensagens desse mesmo bot ao mesmo tempo.
+
+Guardar a credencial não mantém o computador ligado nem instala inicialização automática. Em hospedagem Linux, use TELEGRAM_BOT_TOKEN no gerenciador de segredos do provedor; o arquivo DPAPI é específico da conta do Windows que o criou.
 
 ### Comandos
 

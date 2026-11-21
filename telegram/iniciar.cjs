@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { Store } = require('./store.cjs');
 const { Bot } = require('./bot.cjs');
 const { windowsTokenPrompt } = require('./token-dialog.cjs');
+const { TokenStore, validToken } = require('./token-store.cjs');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 class ApiError extends Error { constructor(code, retryAfter) { super(`Telegram: erro ${code}`); this.code = code; this.retryAfter = retryAfter; } }
 async function secretPrompt() {
@@ -27,9 +28,16 @@ async function secretPrompt() {
 async function main() {
   console.log('SalvaCut · Bot de demonstração do Telegram\nNode.js 24 ou superior. Não compartilhe o token no chat.\n');
   const useDialog = process.platform === 'win32' && !process.argv.includes('--terminal');
-  if (!process.env.TELEGRAM_BOT_TOKEN && useDialog) console.log('Uma janela vai abrir. Use Ctrl+V no campo ou clique em Colar token e depois em Conectar.');
-  const token = (process.env.TELEGRAM_BOT_TOKEN || await (useDialog ? windowsTokenPrompt() : secretPrompt())).trim();
-  if (!/^\d+:[\w-]{30,}$/.test(token)) throw new Error('Formato de token inválido. Confira o token gerado pelo BotFather.');
+  const dir = path.join(__dirname, 'dados');
+  const tokenStore = new TokenStore(dir);
+  const replaceToken = process.argv.includes('--trocar-token');
+  const environmentToken = replaceToken ? null : process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const savedToken = environmentToken || replaceToken ? null : tokenStore.load();
+  if (savedToken) console.log('Usando o token salvo com a proteção do Windows.');
+  if (!environmentToken && !savedToken && useDialog) console.log('Uma janela vai abrir. Cole o token uma vez; após a validação, ele será salvo criptografado neste computador.');
+  const prompted = !environmentToken && !savedToken;
+  const token = (environmentToken || savedToken || await (useDialog ? windowsTokenPrompt() : secretPrompt())).trim();
+  if (!validToken(token)) throw new Error('Formato de token inválido. Confira o token gerado pelo BotFather.');
   async function api(method, body) {
     let response;
     try {
@@ -40,11 +48,20 @@ async function main() {
     if (!data.ok) throw new ApiError(data.error_code || response.status, data.parameters?.retry_after);
     return data.result;
   }
-  const me = await api('getMe');
+  let me;
+  try { me = await api('getMe'); }
+  catch (error) {
+    if ([401, 404].includes(error.code)) throw new Error('Token inválido ou revogado. Abra TROCAR-TOKEN.cmd para informar o token atual do BotFather.');
+    throw error;
+  }
   if (me.username?.toLowerCase() !== 'salvacut_bot') throw new Error('O token pertence a outro bot. Use o token de @SalvaCut_bot.');
   const webhook = await api('getWebhookInfo');
   if (webhook.url) throw new Error('Este bot já usa um webhook. Pare a outra integração e remova o webhook antes de usar este modo local.');
-  const dir = path.join(__dirname, 'dados'); fs.mkdirSync(dir, { recursive: true });
+  if (prompted && process.platform === 'win32') {
+    tokenStore.save(token);
+    console.log('Token validado e salvo criptografado. Nas próximas aberturas, não será necessário colar novamente.');
+  }
+  fs.mkdirSync(dir, { recursive: true });
   const lock = path.join(dir, 'processo.lock');
   let descriptor;
   try { descriptor = fs.openSync(lock, 'wx'); fs.writeFileSync(descriptor, String(process.pid)); }
@@ -71,7 +88,8 @@ async function main() {
           store.setMeta('offset', update.update_id + 1);
         }
       } catch (error) {
-        if ([401, 404, 409].includes(error.code)) throw new Error('Token inválido/revogado ou outro processo está recebendo as mensagens. Confira a configuração.');
+        if ([401, 404].includes(error.code)) throw new Error('Token inválido ou revogado. Abra TROCAR-TOKEN.cmd para atualizá-lo.');
+        if (error.code === 409) throw new Error('Outro processo está recebendo mensagens deste bot. Encerre a outra execução e tente novamente.');
         console.error('Conexão indisponível. Nova tentativa em alguns segundos.');
         await pause(Math.min(error.retryAfter || 5, 60) * 1000);
       }

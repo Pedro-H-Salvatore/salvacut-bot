@@ -6,13 +6,15 @@ Integração local preparada para @SalvaCut_bot. Não inclui tokens nem chaves. 
 
 1. No BotFather oficial, use `/revoke` para revogar o token compartilhado e gerar um substituto para @SalvaCut_bot. Não envie o novo token no chat.
 2. Abra `INICIAR.cmd` nesta pasta (ou execute `node iniciar.cjs` em um terminal nesta pasta).
-3. No Windows, uma janela abre com um campo de token. Use Ctrl+V no campo ou clique em **Colar token** e depois em **Conectar**. O campo mostra bolinhas; o token fica somente na memória dos processos e não é salvo. Também é possível fornecer a variável de ambiente `TELEGRAM_BOT_TOKEN`.
+3. Na primeira execução no Windows, uma janela abre com um campo de token. Use Ctrl+V no campo ou clique em **Colar token** e depois em **Conectar**. Após validar o token e a identidade do bot, ele é salvo com a proteção DPAPI do Windows em `dados/token.dpapi.json`. Nas próximas execuções, o programa lê esse arquivo sem pedir a chave novamente. Também é possível fornecer a variável de ambiente `TELEGRAM_BOT_TOKEN`, que tem prioridade e não é copiada para o arquivo.
 4. Aguarde a mensagem “Conectado a @SalvaCut_bot”.
 5. Abra https://t.me/SalvaCut_bot e envie `/start`.
 6. No primeiro atendimento, informe seu nome (exemplo: “Pedro” ou “Meu nome é Pedro”). Ele será salvo e reutilizado nos próximos agendamentos. Use nomes fictícios.
 7. Escolha serviço, dia e horário e confirme pelo botão. O nome cadastrado aparece no resumo sem uma nova pergunta. Para corrigir o cadastro, use “Alterar meu nome” ou `/nome Pedro`.
 
-Mantenha o computador ligado e o processo em execução. Ctrl+C encerra o atendimento; pode demorar até terminar a consulta de mensagens em andamento (cerca de 40 segundos). O token será solicitado novamente na próxima execução. O arquivo INICIAR.cmd apenas facilita a abertura; fechar a janela desliga o bot.
+Mantenha o computador ligado e o processo em execução. Ctrl+C encerra o atendimento; pode demorar até terminar a consulta de mensagens em andamento (cerca de 40 segundos). O arquivo INICIAR.cmd apenas facilita a abertura; fechar a janela desliga o bot. Guardar o token não instala um serviço nem inicia o programa automaticamente com o Windows.
+
+Para substituir o token salvo, feche o bot e abra **TROCAR-TOKEN.cmd**. O programa só substitui o arquivo após validar a nova credencial com o Telegram; cancelar a janela ou fornecer um token inválido preserva a credencial anterior. O arquivo criptografado é vinculado à conta do Windows que o criou; em outro computador ou usuário, informe o token novamente. Revogar o token no BotFather continua invalidando o acesso. Nunca publique o arquivo de credenciais ou a pasta de dados.
 
 Se a janela não abrir, execute `node iniciar.cjs --terminal`. Nesse modo, cole com Ctrl+V ou botão direito e pressione Enter. Aparecem apenas asteriscos. No iniciador antigo, nenhum caractere aparecia, mesmo quando a colagem funcionava.
 
@@ -42,7 +44,7 @@ Use apenas uma instância desse bot. A inicialização verifica token, identidad
 
 Um arquivo `dados/processo.lock` impede duas execuções desta pasta. Se o processo cair sem limpeza, confirme que não há outra instância antes de remover esse arquivo e reiniciar.
 
-Não há painel administrativo, notificações de lembrete nem sincronização com Google Agenda. Para atendimento público contínuo, hospede o processo, configure backups, limites contra abuso e monitoramento. O token não fica gravado em arquivo pelo programa; mantenha-o em um gerenciador de segredos no ambiente de hospedagem.
+Não há painel administrativo, notificações de lembrete nem sincronização com Google Agenda. Para atendimento público contínuo, hospede o processo, configure backups, limites contra abuso e monitoramento. Em servidores Linux, use a variável TELEGRAM_BOT_TOKEN em um gerenciador de segredos do provedor: o arquivo protegido do Windows não é usado nesse sistema.
 
 ## Teste rápido
 
