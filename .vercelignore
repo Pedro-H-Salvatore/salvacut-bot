@@ -1,0 +1,11 @@
+.git
+.env*
+**/.env*
+**/dados/**
+**/*.sqlite*
+**/*.dpapi*
+tests
+web
+node_modules
+admin/dist
+*.zip

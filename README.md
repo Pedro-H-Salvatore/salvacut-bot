@@ -1,5 +1,9 @@
 # SalvaCut ✂️
 
+## Publicação permanente
+
+O painel está em **https://salvacut.vercel.app**, com login e PostgreSQL Neon persistente. O Telegram recebe mensagens por webhook na Vercel e não depende do computador local ligado. Veja [cloud/LEIA-ME.md](cloud/LEIA-ME.md) para arquitetura, configuração e publicação. Após a migração, use o site publicado: o SQLite local é uma cópia de backup e não acompanha a agenda da nuvem.
+
 ## Painel de gestão — React + Vite
 
 Clientes e histórico de cortes, agenda, faturamento realizado e previsto, preços e bloqueios de férias/horários compartilhados com os bots. Instale com `npm ci`, gere a interface com `npm run admin:build` e abra com `npm run admin:start` em **http://127.0.0.1:3002**. Veja [admin/LEIA-ME.md](admin/LEIA-ME.md) para instruções e limites do MVP. Há dados fictícios em uma demonstração separada, acessível pelo seletor no topo.
