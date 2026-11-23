@@ -5,6 +5,7 @@ const { Bot }=require('../telegram/bot.cjs');
 const { WhatsAppCloud,signatureOK,createGraphSender }=require('../whatsapp/cloud.cjs');
 const E=require('../telegram/engine.cjs');
 const { equal,passwordOK,session,authenticated,loginPage }=require('./auth.cjs');
+const mail=require('./mail.cjs');
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function createHandler(repository,env=process.env,transport=fetch) {
   async function telegram(method,body) {
@@ -63,7 +64,7 @@ function createHandler(repository,env=process.env,transport=fetch) {
           await bot.update(update);
           store.db.prepare('INSERT INTO tg_inbox VALUES (?,?)').run(String(update.update_id),Date.now());
         });
-        await drain('telegram');return json({ok:true});
+        await drain('telegram');await mail.flush(repository,env).catch(()=>{});return json({ok:true});
       }
       if(route==='/api/webhook/whatsapp') {
         if(request.method==='GET')return url.searchParams.get('hub.mode')==='subscribe'&&env.WHATSAPP_VERIFY_TOKEN&&equal(url.searchParams.get('hub.verify_token'),env.WHATSAPP_VERIFY_TOKEN)?new Response(url.searchParams.get('hub.challenge')||'') : json({error:'Verificação rejeitada'},403);
@@ -72,11 +73,11 @@ function createHandler(repository,env=process.env,transport=fetch) {
         if(!signatureOK(raw,request.headers.get('x-hub-signature-256'),env.WHATSAPP_APP_SECRET))return json({error:'Assinatura rejeitada'},403);
         const data=JSON.parse(raw.toString('utf8'));
         await repository.use('live',store=>new WhatsAppCloud(store,{phoneId:env.WHATSAPP_PHONE_NUMBER_ID},async()=>{}).receive(data));
-        if(env.WHATSAPP_ACCESS_TOKEN)await drain('whatsapp');return json({ok:true});
+        if(env.WHATSAPP_ACCESS_TOKEN)await drain('whatsapp');await mail.flush(repository,env).catch(()=>{});return json({ok:true});
       }
       if(route==='/api/cron') {
         if(!env.CRON_SECRET||!equal(request.headers.get('authorization'),'Bearer '+env.CRON_SECRET))return json({error:'Não autorizado'},403);
-        await drain('telegram');if(env.WHATSAPP_ACCESS_TOKEN)await drain('whatsapp');return json({ok:true});
+        await drain('telegram');if(env.WHATSAPP_ACCESS_TOKEN)await drain('whatsapp');await mail.flush(repository,env).catch(()=>{});return json({ok:true});
       }
       const origin=request.headers.get('origin');
       if(!['GET','HEAD'].includes(request.method)&&origin!==url.origin)return json({error:'Origem não autorizada'},403);
@@ -91,13 +92,16 @@ function createHandler(repository,env=process.env,transport=fetch) {
         return new Response(null,{status:303,headers:{Location:'/', 'Set-Cookie':'salvacut_session='+session(env.SESSION_SECRET)+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200','Cache-Control':'no-store'}});
       }
       if(!authenticated(request,env.SESSION_SECRET))return json({error:'Entre para acessar o painel.'},401);
+      if(route==='/api/gmail/status'&&request.method==='GET')return json({configured:mail.configured(env),enabled:mail.config(env).enabled});
       if(route==='/api/logout'&&request.method==='POST')return new Response(null,{status:303,headers:{Location:'/api/login','Set-Cookie':'salvacut_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'}});
       const scope=request.headers.get('x-salvacut-demo')==='1'?'demo':'live';
       if(route==='/api/state'&&request.method==='GET')return json(await repository.use(scope,s=>snapshot(s),false));
       if(route==='/api/slots'&&request.method==='GET')return json(await repository.use(scope,s=>({slots:E.available(url.searchParams.get('date'),url.searchParams.get('service'),s.schedule())}),false));
       if(request.headers.get('x-salvacut-admin')!=='1')return json({error:'Solicitação não autorizada'},403);
       const raw=await request.text();if(raw.length>20000)return json({error:'Solicitação muito grande'},413);
-      return json(await repository.use(scope,s=>mutate(s,request.method,route,raw?JSON.parse(raw):{})));
+      const result=await repository.use(scope,s=>mutate(s,request.method,route,raw?JSON.parse(raw):{}));
+      if(scope==='live')await mail.flush(repository,env).catch(()=>{});
+      return json(result);
     }catch(e){return json({error:e.status?e.message:'Não foi possível concluir. Tente novamente.',...(e.conflicts?{conflicts:e.conflicts}:{})},e.status||500);}
   };
 }

@@ -6,6 +6,7 @@ admin/dist/
 .env
 .env.*
 !.env.example
+!.env.integrations.example
 *.sqlite
 *.sqlite-*
 *.db
@@ -17,3 +18,4 @@ Thumbs.db
 .vercel
 .env*
 !.env.example
+!.env.integrations.example

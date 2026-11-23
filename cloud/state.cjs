@@ -3,9 +3,11 @@ const { Pool } = require('pg');
 const { Store } = require('../telegram/store.cjs');
 const { WhatsAppCloud } = require('../whatsapp/cloud.cjs');
 const { seedDemo } = require('../admin/server.cjs');
-const tables = ['bookings','sessions','customers','meta','service_prices','appointment_details','customer_details','availability_blocks','wa_inbox','wa_outbox','wa_recipients','wa_delivery_errors','tg_inbox','tg_outbox'];
+const mail = require('./mail.cjs');
+const tables = ['bookings','sessions','customers','meta','service_prices','appointment_details','customer_details','availability_blocks','wa_inbox','wa_outbox','wa_recipients','wa_delivery_errors','tg_inbox','tg_outbox','mail_outbox'];
 function memoryStore(data) {
   const store = new Store(':memory:');
+  mail.setupQueue(store);
   new WhatsAppCloud(store, { phoneId: process.env.WHATSAPP_PHONE_NUMBER_ID || '0' }, async () => {});
   store.db.exec(`CREATE TABLE IF NOT EXISTS tg_inbox (id TEXT PRIMARY KEY,received INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS tg_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT,payload TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,next_try INTEGER NOT NULL,expires INTEGER NOT NULL,last_error TEXT);`);
@@ -45,7 +47,9 @@ class StateRepository {
       store=memoryStore(row.data);
       const fresh=!Object.keys(row.data || {}).length;
       if (name==='demo' && fresh) seedDemo(store);
+      const before = write && name === 'live' ? new Map(store.db.prepare('SELECT id,status FROM appointment_details').all().map(r=>[r.id,r.status])) : null;
       const result=await fn(store);
+      if (before) mail.trackTransitions(store,before);
       if (write || fresh) await client.query('UPDATE salvacut_state SET data=$2::jsonb,revision=revision+1,updated_at=now() WHERE name=$1',[name,JSON.stringify(serialize(store))]);
       await client.query('COMMIT'); return result;
     } catch (e) { await client.query('ROLLBACK').catch(()=>{}); throw e; }
